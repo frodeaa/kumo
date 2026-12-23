@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/service/budgets"
+	"github.com/aws/aws-sdk-go-v2/service/cloudwatch"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 )
 
@@ -31,6 +32,9 @@ const decodeDynamoDBJSON = "decodeDynamoDBJSON"
 // below and from sdkbinding.go's service registry.
 const serviceKMS = "kms"
 
+// serviceMonitoring is the kumo service name for CloudWatch.
+const serviceMonitoring = "monitoring"
+
 // fieldExpressionAttributeValues/fieldKey are the DynamoDB Input struct field
 // names repeated across fieldOverrides below.
 const (
@@ -45,6 +49,10 @@ const fieldShowFilterExpression = "ShowFilterExpression"
 // fieldOverrides overrides flag derivation for specific fields, keyed by the
 // SDK Input struct's reflect.Type and then by Go field name.
 var fieldOverrides = map[reflect.Type]map[string]FlagOverride{
+	// Actions are enabled by default, so only an explicit false disables them.
+	reflect.TypeOf(cloudwatch.PutMetricAlarmInput{}): {
+		"ActionsEnabled": {Kind: FlagBoolWhenSet},
+	},
 	reflect.TypeOf(budgets.DescribeBudgetInput{}): {
 		fieldShowFilterExpression: {Kind: FlagBoolWhenSet},
 	},
@@ -88,8 +96,13 @@ var skipAutoGeneration = map[string][]string{
 // ignoredBackCompatFlags lists, per kumo service and SDK action name, Input
 // fields the generator intentionally does not expose as flags, to preserve
 // existing hand-written CLI behavior once a service migrates to generated
-// commands.
-var ignoredBackCompatFlags = map[string]map[string][]string{}
+// commands, or to generate a command whose optional union fields would
+// otherwise exclude it.
+var ignoredBackCompatFlags = map[string]map[string][]string{
+	serviceMonitoring: {
+		"PutMetricAlarm": {"EvaluationCriteria", "EvaluationWindow"},
+	},
+}
 
 // overrideServices lists kumo service names whose generated parent command
 // must also call {CLIName}OverrideCommands() (implemented in a hand-written
@@ -148,13 +161,17 @@ func isIgnoredBackCompatFlag(serviceName, action, fieldName string) bool {
 
 // flagNameOverrides overrides the derived kebab-case flag name for specific
 // fields, keyed by kumo service name, then SDK action name, then Go field
-// name. It exists for cases where the auto-derived name collides with a
+// name. It exists for cases where the auto-derived name differs from the AWS
+// CLI's (e.g. --o-k-actions for OKActions) or collides with a
 // root-level persistent flag (e.g. sfn's SendTaskSuccess.Output field would
 // otherwise become --output, colliding with the global --output format
 // flag); the AWS CLI's own name for that flag, --task-output, is used
 // instead (see
 // https://docs.aws.amazon.com/cli/latest/reference/stepfunctions/send-task-success.html).
 var flagNameOverrides = map[string]map[string]map[string]string{
+	serviceMonitoring: {
+		"PutMetricAlarm": {"OKActions": "ok-actions"},
+	},
 	"states": {
 		"SendTaskSuccess": {"Output": "task-output"},
 	},

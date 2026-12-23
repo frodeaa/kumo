@@ -29,6 +29,7 @@ func newCloudWatchCmd() *cobra.Command {
 		newCloudWatchGetMetricStatisticsCmd(),
 		newCloudWatchListMetricsCmd(),
 		newCloudWatchListTagsForResourceCmd(),
+		newCloudWatchPutMetricAlarmCmd(),
 		newCloudWatchPutMetricDataCmd(),
 		newCloudWatchSetAlarmStateCmd(),
 		newCloudWatchTagResourceCmd(),
@@ -506,6 +507,210 @@ func newCloudWatchListTagsForResourceCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&resourceARN, "resource-arn", "", "Resource arn")
+
+	cmd.Flags().String("region", "", "Region override (ignored)")
+
+	return cmd
+}
+
+func newCloudWatchPutMetricAlarmCmd() *cobra.Command {
+	var alarmName string
+	var actionsEnabled bool
+	var alarmActions []string
+	var alarmDescription string
+	var comparisonOperator string
+	var datapointsToAlarm int32
+	var dimensions []string
+	var evaluateLowSampleCountPercentile string
+	var evaluationInterval int32
+	var evaluationPeriods int32
+	var extendedStatistic string
+	var insufficientDataActions []string
+	var metricName string
+	var metrics string
+	var namespace string
+	var oKActions []string
+	var period int32
+	var statistic string
+	var tags []string
+	var threshold string
+	var thresholdMetricId string
+	var treatMissingData string
+	var unit string
+
+	cmd := &cobra.Command{
+		Use:   "put-metric-alarm",
+		Short: "PutMetricAlarm",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			cfg, err := newAWSConfig(cmd.Context())
+			if err != nil {
+				return err
+			}
+
+			client := cloudwatch.NewFromConfig(cfg, func(o *cloudwatch.Options) {
+				o.BaseEndpoint = aws.String(endpointURL)
+			})
+
+			input := &cloudwatch.PutMetricAlarmInput{}
+
+			if alarmName != "" {
+				input.AlarmName = aws.String(alarmName)
+			}
+
+			if cmd.Flags().Changed("actions-enabled") {
+				input.ActionsEnabled = aws.Bool(actionsEnabled)
+			}
+
+			if len(alarmActions) > 0 {
+				input.AlarmActions = alarmActions
+			}
+
+			if alarmDescription != "" {
+				input.AlarmDescription = aws.String(alarmDescription)
+			}
+
+			if comparisonOperator != "" {
+				input.ComparisonOperator = types.ComparisonOperator(comparisonOperator)
+			}
+
+			if datapointsToAlarm != 0 {
+				input.DatapointsToAlarm = aws.Int32(datapointsToAlarm)
+			}
+
+			for _, raw := range dimensions {
+				var val types.Dimension
+				if err := cligen.SetFieldsFromKV(reflect.ValueOf(&val).Elem(), raw); err != nil {
+					return fmt.Errorf("put-metric-alarm: parse --dimensions: %w", err)
+				}
+				input.Dimensions = append(input.Dimensions, val)
+			}
+
+			if evaluateLowSampleCountPercentile != "" {
+				input.EvaluateLowSampleCountPercentile = aws.String(evaluateLowSampleCountPercentile)
+			}
+
+			if evaluationInterval != 0 {
+				input.EvaluationInterval = aws.Int32(evaluationInterval)
+			}
+
+			if evaluationPeriods != 0 {
+				input.EvaluationPeriods = aws.Int32(evaluationPeriods)
+			}
+
+			if extendedStatistic != "" {
+				input.ExtendedStatistic = aws.String(extendedStatistic)
+			}
+
+			if len(insufficientDataActions) > 0 {
+				input.InsufficientDataActions = insufficientDataActions
+			}
+
+			if metricName != "" {
+				input.MetricName = aws.String(metricName)
+			}
+
+			if metrics != "" {
+				if err := json.Unmarshal([]byte(metrics), &input.Metrics); err != nil {
+					return fmt.Errorf("put-metric-alarm: parse --metrics: %w", err)
+				}
+			}
+
+			if namespace != "" {
+				input.Namespace = aws.String(namespace)
+			}
+
+			if len(oKActions) > 0 {
+				input.OKActions = oKActions
+			}
+
+			if period != 0 {
+				input.Period = aws.Int32(period)
+			}
+
+			if statistic != "" {
+				input.Statistic = types.Statistic(statistic)
+			}
+
+			for _, raw := range tags {
+				var val types.Tag
+				if err := cligen.SetFieldsFromKV(reflect.ValueOf(&val).Elem(), raw); err != nil {
+					return fmt.Errorf("put-metric-alarm: parse --tags: %w", err)
+				}
+				input.Tags = append(input.Tags, val)
+			}
+
+			if threshold != "" {
+				if err := json.Unmarshal([]byte(threshold), &input.Threshold); err != nil {
+					return fmt.Errorf("put-metric-alarm: parse --threshold: %w", err)
+				}
+			}
+
+			if thresholdMetricId != "" {
+				input.ThresholdMetricId = aws.String(thresholdMetricId)
+			}
+
+			if treatMissingData != "" {
+				input.TreatMissingData = aws.String(treatMissingData)
+			}
+
+			if unit != "" {
+				input.Unit = types.StandardUnit(unit)
+			}
+
+			_, err = client.PutMetricAlarm(cmd.Context(), input)
+			if err != nil {
+				return fmt.Errorf("put-metric-alarm failed: %w", err)
+			}
+
+			return nil
+		},
+	}
+
+	cmd.Flags().StringVar(&alarmName, "alarm-name", "", "Alarm name")
+
+	cmd.Flags().BoolVar(&actionsEnabled, "actions-enabled", false, "Actions enabled")
+
+	cmd.Flags().StringArrayVar(&alarmActions, "alarm-actions", nil, "Alarm actions")
+
+	cmd.Flags().StringVar(&alarmDescription, "alarm-description", "", "Alarm description")
+
+	cmd.Flags().StringVar(&comparisonOperator, "comparison-operator", "", "Comparison operator")
+
+	cmd.Flags().Int32Var(&datapointsToAlarm, "datapoints-to-alarm", 0, "Datapoints to alarm")
+
+	cmd.Flags().StringArrayVar(&dimensions, "dimensions", nil, "Dimensions (key=value,key2=value2, repeatable)")
+
+	cmd.Flags().StringVar(&evaluateLowSampleCountPercentile, "evaluate-low-sample-count-percentile", "", "Evaluate low sample count percentile")
+
+	cmd.Flags().Int32Var(&evaluationInterval, "evaluation-interval", 0, "Evaluation interval")
+
+	cmd.Flags().Int32Var(&evaluationPeriods, "evaluation-periods", 0, "Evaluation periods")
+
+	cmd.Flags().StringVar(&extendedStatistic, "extended-statistic", "", "Extended statistic")
+
+	cmd.Flags().StringArrayVar(&insufficientDataActions, "insufficient-data-actions", nil, "Insufficient data actions")
+
+	cmd.Flags().StringVar(&metricName, "metric-name", "", "Metric name")
+
+	cmd.Flags().StringVar(&metrics, "metrics", "", "Metrics (JSON)")
+
+	cmd.Flags().StringVar(&namespace, "namespace", "", "Namespace")
+
+	cmd.Flags().StringArrayVar(&oKActions, "ok-actions", nil, "O k actions")
+
+	cmd.Flags().Int32Var(&period, "period", 0, "Period")
+
+	cmd.Flags().StringVar(&statistic, "statistic", "", "Statistic")
+
+	cmd.Flags().StringArrayVar(&tags, "tags", nil, "Tags (key=value,key2=value2, repeatable)")
+
+	cmd.Flags().StringVar(&threshold, "threshold", "", "Threshold (JSON)")
+
+	cmd.Flags().StringVar(&thresholdMetricId, "threshold-metric-id", "", "Threshold metric id")
+
+	cmd.Flags().StringVar(&treatMissingData, "treat-missing-data", "", "Treat missing data")
+
+	cmd.Flags().StringVar(&unit, "unit", "", "Unit")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 

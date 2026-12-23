@@ -214,7 +214,7 @@ var sdkBindings = map[string]sdkBinding{
 	// Service.Name() returns "monitoring" (the AWS service ID); the AWS
 	// CLI's own command name is "cloudwatch" - keyed by
 	// service.Service.Name(), with CommandUse overriding the cobra Use.
-	"monitoring": {
+	serviceMonitoring: {
 		ClientType: reflect.TypeOf(cloudwatch.Client{}),
 		ImportPath: "github.com/aws/aws-sdk-go-v2/service/cloudwatch",
 		CLIName:    "CloudWatch",
