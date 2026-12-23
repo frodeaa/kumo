@@ -103,3 +103,39 @@ func TestCLI_S3API_BucketConfiguration(t *testing.T) {
 		t.Errorf("CORS rule = %+v, want the expose headers and max age to be stored", rule)
 	}
 }
+
+func TestCLI_S3API_PutObjectTagging(t *testing.T) {
+	const (
+		bucket = "test-cli-s3api-tagging"
+		key    = "tagged"
+	)
+
+	client := newS3Client(t)
+
+	runCLI(t, "s3", "mb", "s3://"+bucket)
+	t.Cleanup(func() {
+		_, _ = client.DeleteObject(context.Background(), &s3.DeleteObjectInput{Bucket: aws.String(bucket), Key: aws.String(key)})
+		_, _ = client.DeleteBucket(context.Background(), &s3.DeleteBucketInput{Bucket: aws.String(bucket)})
+	})
+
+	tagging := []string{
+		"s3api", "put-object-tagging", "--bucket", bucket, "--key", key,
+		"--tagging", `{"TagSet":[{"Key":"env","Value":"test"}]}`,
+	}
+
+	if _, stderr, err := runCLIExpectError(t, tagging...); err == nil {
+		t.Errorf("tagging a missing object succeeded, stderr: %s", stderr)
+	}
+
+	runCLI(t, "s3api", "put-object", "--bucket", bucket, "--key", key)
+	runCLI(t, tagging...)
+
+	out, err := client.GetObjectTagging(t.Context(), &s3.GetObjectTaggingInput{Bucket: aws.String(bucket), Key: aws.String(key)})
+	if err != nil {
+		t.Fatalf("get object tagging: %v", err)
+	}
+
+	if len(out.TagSet) != 1 || aws.ToString(out.TagSet[0].Key) != "env" || aws.ToString(out.TagSet[0].Value) != "test" {
+		t.Errorf("tag set = %+v, want env=test", out.TagSet)
+	}
+}

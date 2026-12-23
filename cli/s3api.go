@@ -19,6 +19,7 @@ func newS3APICmd() *cobra.Command {
 
 	cmd.AddCommand(
 		newS3APIPutObjectCmd(),
+		newS3APIPutObjectTaggingCmd(),
 		newS3APIPutBucketNotificationConfigurationCmd(),
 		newS3APIPutBucketCorsCmd(),
 	)
@@ -59,6 +60,49 @@ func newS3APIPutObjectCmd() *cobra.Command {
 	cmd.Flags().StringVar(&bucket, "bucket", "", "Bucket name")
 	cmd.Flags().StringVar(&key, "key", "", "Object key")
 	cmd.Flags().Int64("content-length", 0, "Content length (ignored)")
+
+	return cmd
+}
+
+func newS3APIPutObjectTaggingCmd() *cobra.Command {
+	var bucket, key, tagging string
+
+	cmd := &cobra.Command{
+		Use:   "put-object-tagging",
+		Short: "Set the tags of an S3 object",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			cfg, err := newAWSConfig(cmd.Context())
+			if err != nil {
+				return err
+			}
+
+			client := s3.NewFromConfig(cfg, func(o *s3.Options) {
+				o.BaseEndpoint = aws.String(endpointURL)
+				o.UsePathStyle = true
+			})
+
+			input := &s3.PutObjectTaggingInput{
+				Bucket:  aws.String(bucket),
+				Key:     aws.String(key),
+				Tagging: &s3Types.Tagging{},
+			}
+
+			if err := json.Unmarshal([]byte(tagging), input.Tagging); err != nil {
+				return fmt.Errorf("put-object-tagging: parse --tagging: %w", err)
+			}
+
+			_, err = client.PutObjectTagging(cmd.Context(), input)
+			if err != nil {
+				return fmt.Errorf("put-object-tagging failed: %w", err)
+			}
+
+			return nil
+		},
+	}
+
+	cmd.Flags().StringVar(&bucket, "bucket", "", "Bucket name")
+	cmd.Flags().StringVar(&key, "key", "", "Object key")
+	cmd.Flags().StringVar(&tagging, "tagging", "", "Tag set (JSON)")
 
 	return cmd
 }

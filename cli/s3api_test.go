@@ -18,6 +18,7 @@ func TestS3APIInvalidJSON(t *testing.T) {
 			[]string{"put-bucket-notification-configuration", "--notification-configuration", "{bad"},
 			"parse --notification-configuration",
 		},
+		{"tagging", []string{"put-object-tagging", "--tagging", "[]"}, "parse --tagging"},
 	}
 
 	for _, tt := range tests {
