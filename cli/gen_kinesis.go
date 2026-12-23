@@ -83,7 +83,7 @@ func newKinesisCreateStreamCmd() *cobra.Command {
 			}
 
 			if tags != "" {
-				if err := json.Unmarshal([]byte(tags), &input.Tags); err != nil {
+				if err := cligen.SetStringMap(&input.Tags, tags); err != nil {
 					return fmt.Errorf("create-stream: parse --tags: %w", err)
 				}
 			}
@@ -109,7 +109,7 @@ func newKinesisCreateStreamCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&streamModeDetails, "stream-mode-details", "", "Stream mode details (key=value,key2=value2)")
 
-	cmd.Flags().StringVar(&tags, "tags", "", "Tags (JSON)")
+	cmd.Flags().StringVar(&tags, "tags", "", "Tags (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().Int32Var(&warmThroughputMiBps, "warm-throughput-mi-bps", 0, "Warm throughput mi bps")
 

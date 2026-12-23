@@ -235,13 +235,13 @@ func newSQSCreateQueueCmd() *cobra.Command {
 			}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("create-queue: parse --attributes: %w", err)
 				}
 			}
 
 			if tags != "" {
-				if err := json.Unmarshal([]byte(tags), &input.Tags); err != nil {
+				if err := cligen.SetStringMap(&input.Tags, tags); err != nil {
 					return fmt.Errorf("create-queue: parse --tags: %w", err)
 				}
 			}
@@ -261,9 +261,9 @@ func newSQSCreateQueueCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&queueName, "queue-name", "", "Queue name")
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
-	cmd.Flags().StringVar(&tags, "tags", "", "Tags (JSON)")
+	cmd.Flags().StringVar(&tags, "tags", "", "Tags (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 
@@ -935,7 +935,7 @@ func newSQSSetQueueAttributesCmd() *cobra.Command {
 			input := &sqs.SetQueueAttributesInput{}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("set-queue-attributes: parse --attributes: %w", err)
 				}
 			}
@@ -953,7 +953,7 @@ func newSQSSetQueueAttributesCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&queueUrl, "queue-url", "", "Queue url")
 
@@ -986,7 +986,7 @@ func newSQSTagQueueCmd() *cobra.Command {
 			}
 
 			if tags != "" {
-				if err := json.Unmarshal([]byte(tags), &input.Tags); err != nil {
+				if err := cligen.SetStringMap(&input.Tags, tags); err != nil {
 					return fmt.Errorf("tag-queue: parse --tags: %w", err)
 				}
 			}
@@ -1002,7 +1002,7 @@ func newSQSTagQueueCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&queueUrl, "queue-url", "", "Queue url")
 
-	cmd.Flags().StringVar(&tags, "tags", "", "Tags (JSON)")
+	cmd.Flags().StringVar(&tags, "tags", "", "Tags (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 

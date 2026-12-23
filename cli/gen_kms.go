@@ -368,7 +368,7 @@ func newKMSDecryptCmd() *cobra.Command {
 			}
 
 			if encryptionContext != "" {
-				if err := json.Unmarshal([]byte(encryptionContext), &input.EncryptionContext); err != nil {
+				if err := cligen.SetStringMap(&input.EncryptionContext, encryptionContext); err != nil {
 					return fmt.Errorf("decrypt: parse --encryption-context: %w", err)
 				}
 			}
@@ -410,7 +410,7 @@ func newKMSDecryptCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&encryptionAlgorithm, "encryption-algorithm", "", "Encryption algorithm")
 
-	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (JSON)")
+	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringArrayVar(&grantTokens, "grant-tokens", nil, "Grant tokens")
 
@@ -762,7 +762,7 @@ func newKMSEncryptCmd() *cobra.Command {
 			}
 
 			if encryptionContext != "" {
-				if err := json.Unmarshal([]byte(encryptionContext), &input.EncryptionContext); err != nil {
+				if err := cligen.SetStringMap(&input.EncryptionContext, encryptionContext); err != nil {
 					return fmt.Errorf("encrypt: parse --encryption-context: %w", err)
 				}
 			}
@@ -792,7 +792,7 @@ func newKMSEncryptCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&encryptionAlgorithm, "encryption-algorithm", "", "Encryption algorithm")
 
-	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (JSON)")
+	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringArrayVar(&grantTokens, "grant-tokens", nil, "Grant tokens")
 
@@ -834,7 +834,7 @@ func newKMSGenerateDataKeyCmd() *cobra.Command {
 			}
 
 			if encryptionContext != "" {
-				if err := json.Unmarshal([]byte(encryptionContext), &input.EncryptionContext); err != nil {
+				if err := cligen.SetStringMap(&input.EncryptionContext, encryptionContext); err != nil {
 					return fmt.Errorf("generate-data-key: parse --encryption-context: %w", err)
 				}
 			}
@@ -876,7 +876,7 @@ func newKMSGenerateDataKeyCmd() *cobra.Command {
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Dry run")
 
-	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (JSON)")
+	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringArrayVar(&grantTokens, "grant-tokens", nil, "Grant tokens")
 
@@ -923,7 +923,7 @@ func newKMSGenerateDataKeyWithoutPlaintextCmd() *cobra.Command {
 			}
 
 			if encryptionContext != "" {
-				if err := json.Unmarshal([]byte(encryptionContext), &input.EncryptionContext); err != nil {
+				if err := cligen.SetStringMap(&input.EncryptionContext, encryptionContext); err != nil {
 					return fmt.Errorf("generate-data-key-without-plaintext: parse --encryption-context: %w", err)
 				}
 			}
@@ -957,7 +957,7 @@ func newKMSGenerateDataKeyWithoutPlaintextCmd() *cobra.Command {
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Dry run")
 
-	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (JSON)")
+	cmd.Flags().StringVar(&encryptionContext, "encryption-context", "", "Encryption context (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringArrayVar(&grantTokens, "grant-tokens", nil, "Grant tokens")
 
@@ -1838,7 +1838,7 @@ func newKMSReEncryptCmd() *cobra.Command {
 			}
 
 			if destinationEncryptionContext != "" {
-				if err := json.Unmarshal([]byte(destinationEncryptionContext), &input.DestinationEncryptionContext); err != nil {
+				if err := cligen.SetStringMap(&input.DestinationEncryptionContext, destinationEncryptionContext); err != nil {
 					return fmt.Errorf("re-encrypt: parse --destination-encryption-context: %w", err)
 				}
 			}
@@ -1860,7 +1860,7 @@ func newKMSReEncryptCmd() *cobra.Command {
 			}
 
 			if sourceEncryptionContext != "" {
-				if err := json.Unmarshal([]byte(sourceEncryptionContext), &input.SourceEncryptionContext); err != nil {
+				if err := cligen.SetStringMap(&input.SourceEncryptionContext, sourceEncryptionContext); err != nil {
 					return fmt.Errorf("re-encrypt: parse --source-encryption-context: %w", err)
 				}
 			}
@@ -1888,7 +1888,7 @@ func newKMSReEncryptCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&destinationEncryptionAlgorithm, "destination-encryption-algorithm", "", "Destination encryption algorithm")
 
-	cmd.Flags().StringVar(&destinationEncryptionContext, "destination-encryption-context", "", "Destination encryption context (JSON)")
+	cmd.Flags().StringVar(&destinationEncryptionContext, "destination-encryption-context", "", "Destination encryption context (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Dry run")
 
@@ -1898,7 +1898,7 @@ func newKMSReEncryptCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&sourceEncryptionAlgorithm, "source-encryption-algorithm", "", "Source encryption algorithm")
 
-	cmd.Flags().StringVar(&sourceEncryptionContext, "source-encryption-context", "", "Source encryption context (JSON)")
+	cmd.Flags().StringVar(&sourceEncryptionContext, "source-encryption-context", "", "Source encryption context (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&sourceKeyId, "source-key-id", "", "Source key id")
 

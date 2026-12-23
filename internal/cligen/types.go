@@ -78,7 +78,7 @@ const (
 	// FlagStringEnumArray is a repeatable string flag, each occurrence cast to
 	// a named SDK enum type and appended to a []EnumType field.
 	FlagStringEnumArray
-	// FlagStringMap is a JSON-object string flag unmarshaled into a
+	// FlagStringMap is a JSON-object or key=value string flag parsed into a
 	// map[string]string field.
 	FlagStringMap
 	// FlagKV is a "key=value,key2=value2" string flag parsed into a flat

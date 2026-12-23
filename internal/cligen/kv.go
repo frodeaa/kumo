@@ -2,6 +2,7 @@ package cligen
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"reflect"
 	"strconv"
@@ -60,6 +61,45 @@ func SetFieldsFromKV(target reflect.Value, kv string) error {
 			return fmt.Errorf("SetFieldsFromKV: field %q: %w", key, err)
 		}
 	}
+
+	return nil
+}
+
+// SetStringMap parses raw, either a JSON object or a "key=value,key2=value2"
+// string, into target. A value that itself needs commas, quotes or nesting
+// can only be given as JSON. It is called from generated CLI code
+// (cli/gen_*.go), which is why it is exported.
+func SetStringMap[M ~map[string]string](target *M, raw string) error {
+	if strings.HasPrefix(strings.TrimSpace(raw), "{") {
+		if err := json.Unmarshal([]byte(raw), target); err != nil {
+			return fmt.Errorf("invalid JSON: %w", err)
+		}
+
+		return nil
+	}
+
+	values := make(M)
+
+	for pair := range strings.SplitSeq(raw, ",") {
+		key, value, ok := strings.Cut(pair, "=")
+		key, value = strings.TrimSpace(key), strings.TrimSpace(value)
+
+		if !ok || key == "" {
+			return fmt.Errorf("invalid key=value pair %q", strings.TrimSpace(pair))
+		}
+
+		if strings.ContainsAny(value, "\"'[]{}") {
+			return fmt.Errorf("unsupported value %q for key %q: pass the whole map as JSON instead", value, key)
+		}
+
+		if _, ok := values[key]; ok {
+			return fmt.Errorf("duplicate key %q", key)
+		}
+
+		values[key] = value
+	}
+
+	*target = values
 
 	return nil
 }

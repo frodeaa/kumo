@@ -509,7 +509,7 @@ func newDynamoDBDeleteItemCmd() *cobra.Command {
 			}
 
 			if expressionAttributeNames != "" {
-				if err := json.Unmarshal([]byte(expressionAttributeNames), &input.ExpressionAttributeNames); err != nil {
+				if err := cligen.SetStringMap(&input.ExpressionAttributeNames, expressionAttributeNames); err != nil {
 					return fmt.Errorf("delete-item: parse --expression-attribute-names: %w", err)
 				}
 			}
@@ -561,7 +561,7 @@ func newDynamoDBDeleteItemCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&expected, "expected", "", "Expected (JSON)")
 
-	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (JSON)")
+	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&expressionAttributeValues, "expression-attribute-values", "", "Expression attribute values (JSON)")
 
@@ -1147,7 +1147,7 @@ func newDynamoDBGetItemCmd() *cobra.Command {
 			}
 
 			if expressionAttributeNames != "" {
-				if err := json.Unmarshal([]byte(expressionAttributeNames), &input.ExpressionAttributeNames); err != nil {
+				if err := cligen.SetStringMap(&input.ExpressionAttributeNames, expressionAttributeNames); err != nil {
 					return fmt.Errorf("get-item: parse --expression-attribute-names: %w", err)
 				}
 			}
@@ -1181,7 +1181,7 @@ func newDynamoDBGetItemCmd() *cobra.Command {
 
 	cmd.Flags().BoolVar(&consistentRead, "consistent-read", false, "Consistent read")
 
-	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (JSON)")
+	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&projectionExpression, "projection-expression", "", "Projection expression")
 
@@ -1627,7 +1627,7 @@ func newDynamoDBPutItemCmd() *cobra.Command {
 			}
 
 			if expressionAttributeNames != "" {
-				if err := json.Unmarshal([]byte(expressionAttributeNames), &input.ExpressionAttributeNames); err != nil {
+				if err := cligen.SetStringMap(&input.ExpressionAttributeNames, expressionAttributeNames); err != nil {
 					return fmt.Errorf("put-item: parse --expression-attribute-names: %w", err)
 				}
 			}
@@ -1679,7 +1679,7 @@ func newDynamoDBPutItemCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&expected, "expected", "", "Expected (JSON)")
 
-	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (JSON)")
+	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&expressionAttributeValues, "expression-attribute-values", "", "Expression attribute values (JSON)")
 
@@ -1755,7 +1755,7 @@ func newDynamoDBQueryCmd() *cobra.Command {
 			}
 
 			if expressionAttributeNames != "" {
-				if err := json.Unmarshal([]byte(expressionAttributeNames), &input.ExpressionAttributeNames); err != nil {
+				if err := cligen.SetStringMap(&input.ExpressionAttributeNames, expressionAttributeNames); err != nil {
 					return fmt.Errorf("query: parse --expression-attribute-names: %w", err)
 				}
 			}
@@ -1835,7 +1835,7 @@ func newDynamoDBQueryCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&exclusiveStartKey, "exclusive-start-key", "", "Exclusive start key (JSON)")
 
-	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (JSON)")
+	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&expressionAttributeValues, "expression-attribute-values", "", "Expression attribute values (JSON)")
 
@@ -2029,7 +2029,7 @@ func newDynamoDBScanCmd() *cobra.Command {
 			}
 
 			if expressionAttributeNames != "" {
-				if err := json.Unmarshal([]byte(expressionAttributeNames), &input.ExpressionAttributeNames); err != nil {
+				if err := cligen.SetStringMap(&input.ExpressionAttributeNames, expressionAttributeNames); err != nil {
 					return fmt.Errorf("scan: parse --expression-attribute-names: %w", err)
 				}
 			}
@@ -2103,7 +2103,7 @@ func newDynamoDBScanCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&exclusiveStartKey, "exclusive-start-key", "", "Exclusive start key (JSON)")
 
-	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (JSON)")
+	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&expressionAttributeValues, "expression-attribute-values", "", "Expression attribute values (JSON)")
 
@@ -2456,7 +2456,7 @@ func newDynamoDBUpdateItemCmd() *cobra.Command {
 			}
 
 			if expressionAttributeNames != "" {
-				if err := json.Unmarshal([]byte(expressionAttributeNames), &input.ExpressionAttributeNames); err != nil {
+				if err := cligen.SetStringMap(&input.ExpressionAttributeNames, expressionAttributeNames); err != nil {
 					return fmt.Errorf("update-item: parse --expression-attribute-names: %w", err)
 				}
 			}
@@ -2514,7 +2514,7 @@ func newDynamoDBUpdateItemCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&expected, "expected", "", "Expected (JSON)")
 
-	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (JSON)")
+	cmd.Flags().StringVar(&expressionAttributeNames, "expression-attribute-names", "", "Expression attribute names (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&expressionAttributeValues, "expression-attribute-values", "", "Expression attribute values (JSON)")
 

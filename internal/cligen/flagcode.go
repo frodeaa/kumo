@@ -31,10 +31,8 @@ func buildFlagView(f *FieldFlag, actionUse string, imports *importSet) (flagView
 	switch f.Kind {
 	case FlagString:
 		return stringFlag(f, v, desc), nil
-	case FlagInt32:
-		return intFlag(f, v, desc, "Int32Var", "aws.Int32"), nil
-	case FlagInt64:
-		return intFlag(f, v, desc, "Int64Var", "aws.Int64"), nil
+	case FlagInt32, FlagInt64:
+		return intFlag(f, v, desc), nil
 	case FlagBool, FlagBoolWhenSet:
 		return boolFlag(f, v, desc), nil
 	case FlagStringEnum:
@@ -55,18 +53,20 @@ func buildFlagView(f *FieldFlag, actionUse string, imports *importSet) (flagView
 		imports.needTypes()
 
 		return stringEnumArrayFlag(f, v, desc), nil
-	case FlagStringMap, FlagJSONBlob:
+	case FlagStringMap:
+		imports.needCLIGen()
+
+		return stringMapFlag(f, v, desc, actionUse), nil
+	case FlagJSONBlob:
 		imports.needJSON()
 
 		return jsonBlobFlag(f, v, desc, actionUse), nil
 	case FlagKV:
 		imports.needKV()
-		imports.needTypes()
 
 		return kvFlag(f, v, desc, actionUse), nil
 	case FlagKVArray:
 		imports.needKV()
-		imports.needTypes()
 
 		return kvArrayFlag(f, v, desc, actionUse), nil
 	case FlagCustomFunc:
@@ -106,10 +106,10 @@ func stringFlag(f *FieldFlag, v, desc string) flagView {
 	}
 }
 
-func intFlag(f *FieldFlag, v, desc, registerFn, wrapFn string) flagView {
-	goType := "int32"
-	if registerFn == "Int64Var" {
-		goType = "int64"
+func intFlag(f *FieldFlag, v, desc string) flagView {
+	goType, registerFn, wrapFn := "int32", "Int32Var", "aws.Int32"
+	if f.Kind == FlagInt64 {
+		goType, registerFn, wrapFn = "int64", "Int64Var", "aws.Int64"
 	}
 
 	assign := fmt.Sprintf("if %s != 0 {\n\tinput.%s = %s\n}", v, f.FieldName, pointerWrap(f, wrapFn, v))
@@ -228,6 +228,20 @@ func jsonBlobFlag(f *FieldFlag, v, desc, actionUse string) flagView {
 		VarName:  v,
 		VarDecl:  fmt.Sprintf("var %s string", v),
 		Register: fmt.Sprintf("cmd.Flags().StringVar(&%s, %q, \"\", %q)", v, f.FlagName, desc+" (JSON)"),
+		Assign:   assign,
+	}
+}
+
+func stringMapFlag(f *FieldFlag, v, desc, actionUse string) flagView {
+	assign := fmt.Sprintf(
+		"if %s != \"\" {\n\tif err := cligen.SetStringMap(&input.%s, %s); err != nil {\n\t\treturn fmt.Errorf(\"%s: parse --%s: %%w\", err)\n\t}\n}",
+		v, f.FieldName, v, actionUse, f.FlagName,
+	)
+
+	return flagView{
+		VarName:  v,
+		VarDecl:  fmt.Sprintf("var %s string", v),
+		Register: fmt.Sprintf("cmd.Flags().StringVar(&%s, %q, \"\", %q)", v, f.FlagName, desc+" (key=value,key2=value2 or JSON)"),
 		Assign:   assign,
 	}
 }

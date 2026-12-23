@@ -21,7 +21,7 @@ func TestCLI_SNS_Subscribe(t *testing.T) {
 	})
 
 	runCLI(t, "sns", "subscribe", "--topic-arn", topicARN, "--protocol", "sqs",
-		"--notification-endpoint", queueARN, "--attributes", `{"RawMessageDelivery":"true"}`)
+		"--notification-endpoint", queueARN, "--attributes", "RawMessageDelivery=true")
 
 	out, err := client.ListSubscriptionsByTopic(t.Context(), &sns.ListSubscriptionsByTopicInput{TopicArn: aws.String(topicARN)})
 	if err != nil {

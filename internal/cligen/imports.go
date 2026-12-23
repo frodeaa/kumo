@@ -48,6 +48,11 @@ func (s *importSet) needTime() {
 
 func (s *importSet) needKV() {
 	s.std["reflect"] = true
+	s.needCLIGen()
+	s.needTypes()
+}
+
+func (s *importSet) needCLIGen() {
 	s.local[localModulePath+"/internal/cligen"] = true
 }
 

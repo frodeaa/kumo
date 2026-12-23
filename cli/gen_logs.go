@@ -83,7 +83,7 @@ func newLogsCreateLogGroupCmd() *cobra.Command {
 			}
 
 			if tags != "" {
-				if err := json.Unmarshal([]byte(tags), &input.Tags); err != nil {
+				if err := cligen.SetStringMap(&input.Tags, tags); err != nil {
 					return fmt.Errorf("create-log-group: parse --tags: %w", err)
 				}
 			}
@@ -105,7 +105,7 @@ func newLogsCreateLogGroupCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&logGroupClass, "log-group-class", "", "Log group class")
 
-	cmd.Flags().StringVar(&tags, "tags", "", "Tags (JSON)")
+	cmd.Flags().StringVar(&tags, "tags", "", "Tags (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 
@@ -899,7 +899,7 @@ func newLogsTagLogGroupCmd() *cobra.Command {
 			}
 
 			if tags != "" {
-				if err := json.Unmarshal([]byte(tags), &input.Tags); err != nil {
+				if err := cligen.SetStringMap(&input.Tags, tags); err != nil {
 					return fmt.Errorf("tag-log-group: parse --tags: %w", err)
 				}
 			}
@@ -915,7 +915,7 @@ func newLogsTagLogGroupCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&logGroupName, "log-group-name", "", "Log group name")
 
-	cmd.Flags().StringVar(&tags, "tags", "", "Tags (JSON)")
+	cmd.Flags().StringVar(&tags, "tags", "", "Tags (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 
@@ -946,7 +946,7 @@ func newLogsTagResourceCmd() *cobra.Command {
 			}
 
 			if tags != "" {
-				if err := json.Unmarshal([]byte(tags), &input.Tags); err != nil {
+				if err := cligen.SetStringMap(&input.Tags, tags); err != nil {
 					return fmt.Errorf("tag-resource: parse --tags: %w", err)
 				}
 			}
@@ -962,7 +962,7 @@ func newLogsTagResourceCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&resourceArn, "resource-arn", "", "Resource arn")
 
-	cmd.Flags().StringVar(&tags, "tags", "", "Tags (JSON)")
+	cmd.Flags().StringVar(&tags, "tags", "", "Tags (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 

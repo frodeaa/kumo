@@ -176,7 +176,7 @@ func newSNSCreatePlatformApplicationCmd() *cobra.Command {
 			input := &sns.CreatePlatformApplicationInput{}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("create-platform-application: parse --attributes: %w", err)
 				}
 			}
@@ -202,7 +202,7 @@ func newSNSCreatePlatformApplicationCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&name, "name", "", "Name")
 
@@ -243,7 +243,7 @@ func newSNSCreatePlatformEndpointCmd() *cobra.Command {
 			}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("create-platform-endpoint: parse --attributes: %w", err)
 				}
 			}
@@ -269,7 +269,7 @@ func newSNSCreatePlatformEndpointCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&token, "token", "", "Token")
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&customUserData, "custom-user-data", "", "Custom user data")
 
@@ -304,7 +304,7 @@ func newSNSCreateTopicCmd() *cobra.Command {
 			}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("create-topic: parse --attributes: %w", err)
 				}
 			}
@@ -336,7 +336,7 @@ func newSNSCreateTopicCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&name, "name", "", "Name")
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&dataProtectionPolicy, "data-protection-policy", "", "Data protection policy")
 
@@ -1146,7 +1146,7 @@ func newSNSSetEndpointAttributesCmd() *cobra.Command {
 			input := &sns.SetEndpointAttributesInput{}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("set-endpoint-attributes: parse --attributes: %w", err)
 				}
 			}
@@ -1164,7 +1164,7 @@ func newSNSSetEndpointAttributesCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&endpointArn, "endpoint-arn", "", "Endpoint arn")
 
@@ -1193,7 +1193,7 @@ func newSNSSetPlatformApplicationAttributesCmd() *cobra.Command {
 			input := &sns.SetPlatformApplicationAttributesInput{}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("set-platform-application-attributes: parse --attributes: %w", err)
 				}
 			}
@@ -1211,7 +1211,7 @@ func newSNSSetPlatformApplicationAttributesCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&platformApplicationArn, "platform-application-arn", "", "Platform application arn")
 
@@ -1355,7 +1355,7 @@ func newSNSSubscribeCmd() *cobra.Command {
 			}
 
 			if attributes != "" {
-				if err := json.Unmarshal([]byte(attributes), &input.Attributes); err != nil {
+				if err := cligen.SetStringMap(&input.Attributes, attributes); err != nil {
 					return fmt.Errorf("subscribe: parse --attributes: %w", err)
 				}
 			}
@@ -1385,7 +1385,7 @@ func newSNSSubscribeCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&topicArn, "topic-arn", "", "Topic arn")
 
-	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
+	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (key=value,key2=value2 or JSON)")
 
 	cmd.Flags().StringVar(&endpoint, "notification-endpoint", "", "Endpoint")
 
