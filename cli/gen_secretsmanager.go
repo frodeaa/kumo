@@ -259,7 +259,7 @@ func newSecretsManagerCreateSecretCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&kmsKeyId, "kms-key-id", "", "Kms key id")
 
-	cmd.Flags().StringVar(&secretBinary, "secret-binary", "", "Secret binary (base64-encoded)")
+	base64Var(cmd.Flags(), &secretBinary, "secret-binary", "Secret binary (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&secretString, "secret-string", "", "Secret string")
 
@@ -869,7 +869,7 @@ func newSecretsManagerPutSecretValueCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&rotationToken, "rotation-token", "", "Rotation token")
 
-	cmd.Flags().StringVar(&secretBinary, "secret-binary", "", "Secret binary (base64-encoded)")
+	base64Var(cmd.Flags(), &secretBinary, "secret-binary", "Secret binary (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&secretString, "secret-string", "", "Secret string")
 
@@ -1185,7 +1185,7 @@ func newSecretsManagerUpdateSecretCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&kmsKeyId, "kms-key-id", "", "Kms key id")
 
-	cmd.Flags().StringVar(&secretBinary, "secret-binary", "", "Secret binary (base64-encoded)")
+	base64Var(cmd.Flags(), &secretBinary, "secret-binary", "Secret binary (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&secretString, "secret-string", "", "Secret string")
 

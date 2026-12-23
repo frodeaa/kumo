@@ -115,7 +115,7 @@ func newKMSVerifyCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&keyID, "key-id", "", "Key ID, ARN, or alias")
 	cmd.Flags().StringVar(&message, "message", "", "Message that was signed")
-	cmd.Flags().StringVar(&signature, "signature", "", "Base64-encoded signature")
+	base64Var(cmd.Flags(), &signature, "signature", "Signature (base64-encoded, or fileb://path)")
 	cmd.Flags().StringVar(&messageType, "message-type", "", "Message type (RAW or DIGEST)")
 	cmd.Flags().StringVar(&signingAlgorithm, "signing-algorithm", "", "Signing algorithm (e.g. RSASSA_PKCS1_V1_5_SHA_256)")
 

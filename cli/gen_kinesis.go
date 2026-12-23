@@ -676,7 +676,7 @@ func newKinesisPutRecordCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&data, "data", "", "Data (base64-encoded)")
+	base64Var(cmd.Flags(), &data, "data", "Data (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&partitionKey, "partition-key", "", "Partition key")
 

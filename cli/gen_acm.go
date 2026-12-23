@@ -279,13 +279,13 @@ func newACMImportCertificateCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&certificate, "certificate", "", "Certificate (base64-encoded)")
+	base64Var(cmd.Flags(), &certificate, "certificate", "Certificate (base64-encoded, or fileb://path)")
 
-	cmd.Flags().StringVar(&privateKey, "private-key", "", "Private key (base64-encoded)")
+	base64Var(cmd.Flags(), &privateKey, "private-key", "Private key (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&certificateArn, "certificate-arn", "", "Certificate arn")
 
-	cmd.Flags().StringVar(&certificateChain, "certificate-chain", "", "Certificate chain (base64-encoded)")
+	base64Var(cmd.Flags(), &certificateChain, "certificate-chain", "Certificate chain (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringArrayVar(&tags, "tags", nil, "Tags (key=value,key2=value2, repeatable)")
 

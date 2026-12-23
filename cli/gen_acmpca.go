@@ -719,11 +719,11 @@ func newACMPCAImportCertificateAuthorityCertificateCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&certificate, "certificate", "", "Certificate (base64-encoded)")
+	base64Var(cmd.Flags(), &certificate, "certificate", "Certificate (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&certificateAuthorityArn, "certificate-authority-arn", "", "Certificate authority arn")
 
-	cmd.Flags().StringVar(&certificateChain, "certificate-chain", "", "Certificate chain (base64-encoded)")
+	base64Var(cmd.Flags(), &certificateChain, "certificate-chain", "Certificate chain (base64-encoded, or fileb://path)")
 
 	cmd.Flags().String("region", "", "Region override (ignored)")
 
@@ -821,7 +821,7 @@ func newACMPCAIssueCertificateCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&certificateAuthorityArn, "certificate-authority-arn", "", "Certificate authority arn")
 
-	cmd.Flags().StringVar(&csr, "csr", "", "Csr (base64-encoded)")
+	base64Var(cmd.Flags(), &csr, "csr", "Csr (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&signingAlgorithm, "signing-algorithm", "", "Signing algorithm")
 

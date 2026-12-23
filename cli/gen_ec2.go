@@ -4303,7 +4303,7 @@ func newEC2ImportKeyPairCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&keyName, "key-name", "", "Key name")
 
-	cmd.Flags().StringVar(&publicKeyMaterial, "public-key-material", "", "Public key material (base64-encoded)")
+	base64Var(cmd.Flags(), &publicKeyMaterial, "public-key-material", "Public key material (base64-encoded, or fileb://path)")
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Dry run")
 

@@ -402,7 +402,7 @@ func newKMSDecryptCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&ciphertextBlob, "ciphertext-blob", "", "Ciphertext blob (base64-encoded)")
+	base64Var(cmd.Flags(), &ciphertextBlob, "ciphertext-blob", "Ciphertext blob (base64-encoded, or fileb://path)")
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Dry run")
 
@@ -786,7 +786,7 @@ func newKMSEncryptCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&keyId, "key-id", "", "Key id")
 
-	cmd.Flags().StringVar(&plaintext, "plaintext", "", "Plaintext (base64-encoded)")
+	base64Var(cmd.Flags(), &plaintext, "plaintext", "Plaintext (base64-encoded, or fileb://path)")
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Dry run")
 
@@ -1308,9 +1308,9 @@ func newKMSImportKeyMaterialCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&encryptedKeyMaterial, "encrypted-key-material", "", "Encrypted key material (base64-encoded)")
+	base64Var(cmd.Flags(), &encryptedKeyMaterial, "encrypted-key-material", "Encrypted key material (base64-encoded, or fileb://path)")
 
-	cmd.Flags().StringVar(&importToken, "import-token", "", "Import token (base64-encoded)")
+	base64Var(cmd.Flags(), &importToken, "import-token", "Import token (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&keyId, "key-id", "", "Key id")
 
@@ -1884,7 +1884,7 @@ func newKMSReEncryptCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&destinationKeyId, "destination-key-id", "", "Destination key id")
 
-	cmd.Flags().StringVar(&ciphertextBlob, "ciphertext-blob", "", "Ciphertext blob (base64-encoded)")
+	base64Var(cmd.Flags(), &ciphertextBlob, "ciphertext-blob", "Ciphertext blob (base64-encoded, or fileb://path)")
 
 	cmd.Flags().StringVar(&destinationEncryptionAlgorithm, "destination-encryption-algorithm", "", "Destination encryption algorithm")
 

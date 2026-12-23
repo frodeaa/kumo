@@ -25,6 +25,8 @@ func NewRootCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "kumo",
 		Short: "Lightweight AWS CLI for kumo",
+		// Runs before every subcommand.
+		PersistentPreRunE: loadFlagFiles,
 	}
 
 	cmd.PersistentFlags().StringVar(&endpointURL, "endpoint-url", service.BaseURL(), "kumo endpoint URL (default follows KUMO_HOST / KUMO_PORT)")

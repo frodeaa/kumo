@@ -167,7 +167,7 @@ func bytesBase64Flag(f *FieldFlag, v, desc, actionUse string) flagView {
 	return flagView{
 		VarName:  v,
 		VarDecl:  fmt.Sprintf("var %s string", v),
-		Register: fmt.Sprintf("cmd.Flags().StringVar(&%s, %q, \"\", %q)", v, f.FlagName, desc+" (base64-encoded)"),
+		Register: fmt.Sprintf("base64Var(cmd.Flags(), &%s, %q, %q)", v, f.FlagName, desc+" (base64-encoded, or fileb://path)"),
 		Assign:   assign,
 	}
 }
