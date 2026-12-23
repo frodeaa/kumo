@@ -54,3 +54,52 @@ func TestCLI_S3_CpUploadsFile(t *testing.T) {
 		t.Errorf("content type = %q, want text/html", got)
 	}
 }
+
+func TestCLI_S3API_BucketConfiguration(t *testing.T) {
+	const (
+		bucket   = "test-cli-s3api-config"
+		queueARN = "arn:aws:sqs:us-east-1:000000000000:test-cli-s3api-config"
+	)
+
+	client := newS3Client(t)
+
+	runCLI(t, "s3", "mb", "s3://"+bucket)
+	t.Cleanup(func() {
+		_, _ = client.DeleteBucket(context.Background(), &s3.DeleteBucketInput{Bucket: aws.String(bucket)})
+	})
+
+	runCLI(t, "s3api", "put-bucket-notification-configuration", "--bucket", bucket, "--notification-configuration",
+		`{"EventBridgeConfiguration":{},"QueueConfigurations":[{"QueueArn":"`+queueARN+`","Events":["s3:ObjectCreated:*"]}]}`)
+
+	notification, err := client.GetBucketNotificationConfiguration(t.Context(), &s3.GetBucketNotificationConfigurationInput{
+		Bucket: aws.String(bucket),
+	})
+	if err != nil {
+		t.Fatalf("get notification configuration: %v", err)
+	}
+
+	if notification.EventBridgeConfiguration == nil {
+		t.Error("EventBridge configuration was not stored")
+	}
+
+	if q := notification.QueueConfigurations; len(q) != 1 || aws.ToString(q[0].QueueArn) != queueARN {
+		t.Errorf("queue configurations = %+v, want one for %s", q, queueARN)
+	}
+
+	runCLI(t, "s3api", "put-bucket-cors", "--bucket", bucket, "--cors-configuration",
+		`{"CORSRules":[{"AllowedMethods":["GET"],"AllowedOrigins":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":60}]}`)
+
+	cors, err := client.GetBucketCors(t.Context(), &s3.GetBucketCorsInput{Bucket: aws.String(bucket)})
+	if err != nil {
+		t.Fatalf("get CORS configuration: %v", err)
+	}
+
+	if len(cors.CORSRules) != 1 {
+		t.Fatalf("CORS rules = %+v, want one", cors.CORSRules)
+	}
+
+	rule := cors.CORSRules[0]
+	if len(rule.ExposeHeaders) != 1 || rule.ExposeHeaders[0] != "ETag" || aws.ToInt32(rule.MaxAgeSeconds) != 60 {
+		t.Errorf("CORS rule = %+v, want the expose headers and max age to be stored", rule)
+	}
+}

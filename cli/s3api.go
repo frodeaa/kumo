@@ -80,20 +80,13 @@ func newS3APIPutBucketNotificationConfigurationCmd() *cobra.Command {
 				o.UsePathStyle = true
 			})
 
-			//nolint:tagliatelle // AWS CLI JSON format uses PascalCase.
-			var nc struct {
-				EventBridgeConfiguration *struct{} `json:"EventBridgeConfiguration"`
-			}
-
-			_ = json.Unmarshal([]byte(notifConfig), &nc)
-
 			input := &s3.PutBucketNotificationConfigurationInput{
 				Bucket:                    aws.String(bucket),
 				NotificationConfiguration: &s3Types.NotificationConfiguration{},
 			}
 
-			if nc.EventBridgeConfiguration != nil {
-				input.NotificationConfiguration.EventBridgeConfiguration = &s3Types.EventBridgeConfiguration{}
+			if err := json.Unmarshal([]byte(notifConfig), input.NotificationConfiguration); err != nil {
+				return fmt.Errorf("put-bucket-notification-configuration: parse --notification-configuration: %w", err)
 			}
 
 			_, err = client.PutBucketNotificationConfiguration(cmd.Context(), input)
@@ -128,30 +121,16 @@ func newS3APIPutBucketCorsCmd() *cobra.Command {
 				o.UsePathStyle = true
 			})
 
-			//nolint:tagliatelle // AWS CLI JSON format uses PascalCase.
-			var input struct {
-				CORSRules []struct {
-					AllowedHeaders []string `json:"AllowedHeaders"`
-					AllowedMethods []string `json:"AllowedMethods"`
-					AllowedOrigins []string `json:"AllowedOrigins"`
-				} `json:"CORSRules"`
-			}
-
-			_ = json.Unmarshal([]byte(corsConfig), &input)
-
-			rules := make([]s3Types.CORSRule, 0, len(input.CORSRules))
-			for _, r := range input.CORSRules {
-				rules = append(rules, s3Types.CORSRule{
-					AllowedHeaders: r.AllowedHeaders,
-					AllowedMethods: r.AllowedMethods,
-					AllowedOrigins: r.AllowedOrigins,
-				})
-			}
-
-			_, err = client.PutBucketCors(cmd.Context(), &s3.PutBucketCorsInput{
+			input := &s3.PutBucketCorsInput{
 				Bucket:            aws.String(bucket),
-				CORSConfiguration: &s3Types.CORSConfiguration{CORSRules: rules},
-			})
+				CORSConfiguration: &s3Types.CORSConfiguration{},
+			}
+
+			if err := json.Unmarshal([]byte(corsConfig), input.CORSConfiguration); err != nil {
+				return fmt.Errorf("put-bucket-cors: parse --cors-configuration: %w", err)
+			}
+
+			_, err = client.PutBucketCors(cmd.Context(), input)
 			if err != nil {
 				return fmt.Errorf("put-bucket-cors failed: %w", err)
 			}
