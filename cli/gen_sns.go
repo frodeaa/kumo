@@ -1387,7 +1387,7 @@ func newSNSSubscribeCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&attributes, "attributes", "", "Attributes (JSON)")
 
-	cmd.Flags().StringVar(&endpoint, "endpoint", "", "Endpoint")
+	cmd.Flags().StringVar(&endpoint, "notification-endpoint", "", "Endpoint")
 
 	cmd.Flags().BoolVar(&returnSubscriptionArn, "return-subscription-arn", false, "Return subscription arn")
 

@@ -172,6 +172,9 @@ var flagNameOverrides = map[string]map[string]map[string]string{
 	serviceMonitoring: {
 		"PutMetricAlarm": {"OKActions": "ok-actions"},
 	},
+	"sns": {
+		"Subscribe": {"Endpoint": "notification-endpoint"},
+	},
 	"states": {
 		"SendTaskSuccess": {"Output": "task-output"},
 	},
